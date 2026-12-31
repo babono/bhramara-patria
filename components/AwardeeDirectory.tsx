@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import type { Awardee } from "@/lib/notion";
 import AwardeeCardBody, { initials } from "@/components/AwardeeCardBody";
+import { faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/Icon";
 
 type Filters = {
   q: string;
@@ -14,28 +16,20 @@ type Filters = {
 
 const INITIAL: Filters = { q: "", jenjang: "all", loc: "all", kelompok: "all" };
 
-function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+function FilterGroup<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
   return (
-    <button
-      onClick={onClick}
-      style={{
-        fontSize: 13,
-        fontWeight: 700,
-        padding: "8px 16px",
-        borderRadius: 100,
-        border: `1px solid ${active ? "#E9A93C" : "rgba(251,239,216,.22)"}`,
-        background: active ? "#E9A93C" : "rgba(251,239,216,.08)",
-        color: active ? "#5E2329" : "rgba(251,239,216,.85)",
-        cursor: "pointer",
-        fontFamily: "inherit",
-      }}
-    >
-      {label}
-    </button>
+    <div className="filter-group" role="group" aria-label={label}>
+      <span aria-hidden>{label}</span>
+      {options.map((o) => (
+        <button key={o.value} type="button" className="chip press" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
-export default function AwardeeDirectory({ awardees, hero }: { awardees: Awardee[]; hero: ReactNode }) {
+export default function AwardeeDirectory({ awardees }: { awardees: Awardee[] }) {
   const [filters, setFilters] = useState<Filters>(INITIAL);
   const [selected, setSelected] = useState<Awardee | null>(null);
 
@@ -56,53 +50,44 @@ export default function AwardeeDirectory({ awardees, hero }: { awardees: Awardee
 
   return (
     <>
-      {/* MAROON HEADER + SEARCH + FILTERS */}
-      <div style={{ position: "relative", background: "radial-gradient(120% 150% at 84% 0%, #9A3E40 0%, #7E2F35 50%, #5E2329 100%)", overflow: "hidden" }}>
-        {hero}
-        <div className="shell" style={{ position: "relative", paddingBottom: 48 }}>
-          {/* SEARCH */}
-          <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#FFFDF8", borderRadius: 14, padding: "14px 18px", boxShadow: "0 12px 30px rgba(40,15,18,.22)", maxWidth: 560 }}>
-            <span style={{ display: "inline-block", width: 16, height: 16, border: "2.5px solid #C7A", borderRadius: "50%", position: "relative", flex: "none" }}>
-              <span style={{ position: "absolute", width: 2.5, height: 8, background: "#C7A", transform: "rotate(-45deg)", right: -4, bottom: -5, borderRadius: 2 }} />
-            </span>
-            <input
-              type="text"
-              value={filters.q}
-              onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
-              placeholder="Cari nama, panggilan, kampus, atau kelompok…"
-              style={{ border: "none", outline: "none", background: "transparent", fontFamily: "inherit", fontSize: 15, color: "#2A211E", width: "100%" }}
+      {/* SEARCH + FILTERS */}
+      <div className="shell filters">
+        <label className="search">
+          <Icon icon={faMagnifyingGlass} size={17} style={{ color: "#8E343A" }} />
+          <input
+            type="search"
+            aria-label="Cari awardee"
+            value={filters.q}
+            onChange={(e) => setFilters((f) => ({ ...f, q: e.target.value }))}
+            placeholder="Cari nama, panggilan, kampus, atau kelompok…"
+          />
+        </label>
+        <div className="filter-groups">
+          <FilterGroup
+            label="Jenjang"
+            value={filters.jenjang}
+            options={[{ value: "all", label: "Semua" }, { value: "S2", label: "Magister (S2)" }, { value: "S3", label: "Doktoral (S3)" }]}
+            onChange={(jenjang) => setFilters((f) => ({ ...f, jenjang }))}
+          />
+          <FilterGroup
+            label="Lokasi"
+            value={filters.loc}
+            options={[{ value: "all", label: "Semua" }, { value: "DN", label: "Dalam Negeri" }, { value: "LN", label: "Luar Negeri" }]}
+            onChange={(loc) => setFilters((f) => ({ ...f, loc }))}
+          />
+          {kelompokNames.length > 0 && (
+            <FilterGroup
+              label="Kelompok"
+              value={filters.kelompok}
+              options={[{ value: "all", label: "Semua" }, ...kelompokNames.map((g) => ({ value: g, label: g }))]}
+              onChange={(kelompok) => setFilters((f) => ({ ...f, kelompok }))}
             />
-          </div>
-
-          {/* FILTERS */}
-          <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".14em", color: "rgba(251,239,216,.55)", width: 74 }}>JENJANG</span>
-              <Chip label="Semua" active={filters.jenjang === "all"} onClick={() => setFilters((f) => ({ ...f, jenjang: "all" }))} />
-              <Chip label="Magister (S2)" active={filters.jenjang === "S2"} onClick={() => setFilters((f) => ({ ...f, jenjang: "S2" }))} />
-              <Chip label="Doktoral (S3)" active={filters.jenjang === "S3"} onClick={() => setFilters((f) => ({ ...f, jenjang: "S3" }))} />
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".14em", color: "rgba(251,239,216,.55)", width: 74 }}>LOKASI</span>
-              <Chip label="Semua" active={filters.loc === "all"} onClick={() => setFilters((f) => ({ ...f, loc: "all" }))} />
-              <Chip label="Dalam Negeri" active={filters.loc === "DN"} onClick={() => setFilters((f) => ({ ...f, loc: "DN" }))} />
-              <Chip label="Luar Negeri" active={filters.loc === "LN"} onClick={() => setFilters((f) => ({ ...f, loc: "LN" }))} />
-            </div>
-            {kelompokNames.length > 0 && (
-              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".14em", color: "rgba(251,239,216,.55)", width: 74 }}>KELOMPOK</span>
-                <Chip label="Semua" active={filters.kelompok === "all"} onClick={() => setFilters((f) => ({ ...f, kelompok: "all" }))} />
-                {kelompokNames.map((g) => (
-                  <Chip key={g} label={g} active={filters.kelompok === g} onClick={() => setFilters((f) => ({ ...f, kelompok: g }))} />
-                ))}
-              </div>
-            )}
-          </div>
+          )}
         </div>
       </div>
 
       {/* RESULTS */}
-      <div className="shell" style={{ paddingTop: 34, paddingBottom: 80 }}>
+      <div className="shell" style={{ paddingTop: 30, paddingBottom: 80 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
           <div style={{ fontSize: 14.5, color: "#6B5A50" }}>
             Menampilkan <b style={{ color: "#2A211E" }}>{filtered.length}</b> awardee
@@ -150,27 +135,26 @@ export default function AwardeeDirectory({ awardees, hero }: { awardees: Awardee
             <button
               onClick={() => setSelected(null)}
               aria-label="Tutup"
-              style={{ position: "absolute", top: 16, right: 16, zIndex: 2, width: 36, height: 36, borderRadius: "50%", border: "none", background: "rgba(251,239,216,.22)", color: "#FBEFD8", fontSize: 18, cursor: "pointer", lineHeight: 1 }}
+              style={{ position: "absolute", top: 12, right: 12, zIndex: 2, width: 44, height: 44, display: "grid", placeItems: "center", borderRadius: "50%", border: "none", background: "rgba(74,29,34,.08)", color: "#5E2329", fontSize: 18, cursor: "pointer", lineHeight: 1 }}
             >
-              &times;
+              <Icon icon={faXmark} size={18} />
             </button>
             <div className="modal-grid">
               <div style={{ position: "relative", background: "radial-gradient(130% 120% at 50% 14%, #9A3E40, #5E2329)", minHeight: 300, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div className="batik" style={{ backgroundSize: 170, opacity: 0.07 }} />
-                <Image src="/assets/flower-white.png" alt="" width={230} height={215} style={{ position: "absolute", top: 18, left: 18, width: 30, height: "auto", opacity: 0.55 }} />
+                <div className="bloom bloom-card" aria-hidden />
                 <span className="font-display" style={{ fontWeight: 800, fontSize: 86, color: "rgba(251,239,216,.94)" }}>{initials(selected.name)}</span>
               </div>
               <div style={{ padding: "34px 34px 36px" }}>
-                <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".16em", color: "#C06A2A", marginBottom: 10 }}>AWARDEE PK&#8209;236</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#A85820", marginBottom: 10 }}>Awardee PK&#8209;236</div>
                 <h2 className="font-display" style={{ fontWeight: 800, fontSize: 28, lineHeight: 1.12, color: "#2A211E", margin: "0 0 4px" }}>{selected.name}</h2>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#C06A2A", marginBottom: 20 }}>&ldquo;{selected.nickname}&rdquo;</div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: "#A85820", marginBottom: 20 }}>{selected.nickname && <>&ldquo;{selected.nickname}&rdquo;</>}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "#9b8a80", marginBottom: 4 }}>UNIVERSITAS</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#9b8a80", marginBottom: 4 }}>Universitas</div>
                     <div style={{ fontSize: 16, fontWeight: 700, color: "#2A211E" }}>{selected.university}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".1em", color: "#9b8a80", marginBottom: 4 }}>PROGRAM STUDI</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#9b8a80", marginBottom: 4 }}>Program studi</div>
                     <div style={{ fontSize: 15, color: "#2A211E", lineHeight: 1.4 }}>{selected.program}</div>
                   </div>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 4 }}>

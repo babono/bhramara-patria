@@ -158,14 +158,17 @@ export async function getAwardees(): Promise<Awardee[]> {
     const pages = await queryDatabaseAll(dbId);
     const awardees = pages
       .map((page): Awardee => {
-        const lokasiRaw = text(prop(page, "Lokasi", "Location")).toLowerCase();
-        const jenjangRaw = text(prop(page, "Jenjang", "Degree")).toUpperCase();
+        // Program may hold all three at once ("Doktor Luar Negeri") when the
+        // dedicated Lokasi and Jenjang columns are left empty.
+        const program = text(prop(page, "Program", "Program Studi", "Prodi"));
+        const lokasiRaw = (text(prop(page, "Lokasi", "Location")) || program).toLowerCase();
+        const jenjangRaw = (text(prop(page, "Jenjang", "Degree")) || program).toUpperCase();
         return {
           id: page.id,
           name: titleOf(page),
           nickname: text(prop(page, "Nickname", "Panggilan")),
           university: text(prop(page, "University", "Universitas", "Kampus")),
-          program: text(prop(page, "Program", "Program Studi", "Prodi")),
+          program,
           jenjang: jenjangRaw.includes("S3") || jenjangRaw.includes("DOKTOR") ? "S3" : "S2",
           lokasi: lokasiRaw.includes("luar") || lokasiRaw === "ln" ? "LN" : "DN",
           kelompok: text(prop(page, "Kelompok", "Group")),

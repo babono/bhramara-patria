@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import WelcomeGate from "@/components/WelcomeGate";
+import InlineScript from "@/components/InlineScript";
 
 // Display face — Dream Orphans (titles, headings)
 const dreamOrphans = localFont({
@@ -40,10 +41,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${dreamOrphans.variable} ${futura.variable}`}>
+    <html lang="id" className={`${dreamOrphans.variable} ${futura.variable}`} suppressHydrationWarning>
       <body>
+        <InlineScript html={`try{if(sessionStorage.getItem("bp-gate-entered")==="1")document.documentElement.dataset.entered=""}catch(e){}`} />
         <WelcomeGate />
-        {children}
+        <div id="site">{children}</div>
       </body>
     </html>
   );

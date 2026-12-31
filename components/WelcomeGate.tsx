@@ -1,12 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { BEE, FLIGHT_PATH, PETALS } from "@/lib/bhramara-mark";
+import { LPDP_VALUES } from "@/lib/values";
+import { BeeArt, MarkDefs, PetalArt } from "@/components/BhramaraMark";
+import { faMusic, faPlay, faXmark } from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/Icon";
 
 const AUDIO_SRC = "/assets/lagu-angkatan-bhramara-patria.mp3";
 const LRC_SRC = "/assets/lagu-angkatan-bhramara-patria.lrc";
 const STORAGE_KEY = "bp-gate-entered";
 const TARGET_VOLUME = 0.7;
+
+// The gate's own exit writes the flag, so there is nothing to subscribe to.
+const subscribe = () => () => {};
+const readEntered = () => sessionStorage.getItem(STORAGE_KEY) === "1";
 
 type LyricLine = { time: number; text: string };
 
@@ -58,22 +66,17 @@ export default function WelcomeGate() {
   const activeIdxRef = useRef<number>(-1);
   const progressRef = useRef<HTMLDivElement>(null);
 
-  const [entered, setEntered] = useState(false);
+  // Sessions that already entered skip the gate. An inline script in the root
+  // layout hides it before first paint, so it never flashes on reload.
+  const enteredBefore = useSyncExternalStore(subscribe, readEntered, () => false);
+  const [finished, setFinished] = useState(false);
   const [closing, setClosing] = useState(false);
-  const [showControl, setShowControl] = useState(false);
+  const entered = enteredBefore || finished;
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
   const [lyrics, setLyrics] = useState<LyricLine[]>([]);
   const [lyricsOpen, setLyricsOpen] = useState(true);
   const [activeIdx, setActiveIdx] = useState(-1);
-
-  // Skip the splash if this session already entered (keeps music state on reload).
-  useEffect(() => {
-    if (sessionStorage.getItem(STORAGE_KEY) === "1") {
-      setEntered(true);
-      setShowControl(true);
-    }
-  }, []);
 
   // Load + parse the .lrc once.
   useEffect(() => {
@@ -92,13 +95,16 @@ export default function WelcomeGate() {
     };
   }, []);
 
-  // Lock the page scroll while the splash covers the screen.
+  // While the gate covers the screen, lock scrolling and keep focus out of the page behind it.
   useEffect(() => {
     if (entered) return;
+    const site = document.getElementById("site");
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    site?.setAttribute("inert", "");
     return () => {
       document.body.style.overflow = prev;
+      site?.removeAttribute("inert");
     };
   }, [entered]);
 
@@ -163,9 +169,9 @@ export default function WelcomeGate() {
     }, 90);
   }
 
-  function handleEnter() {
+  function handleEnter(withSong: boolean) {
     const audio = audioRef.current;
-    if (audio) {
+    if (audio && withSong) {
       audio
         .play()
         .then(() => {
@@ -178,7 +184,6 @@ export default function WelcomeGate() {
           setPlaying(false);
         });
     }
-    sessionStorage.setItem(STORAGE_KEY, "1");
     setClosing(true);
   }
 
@@ -201,8 +206,8 @@ export default function WelcomeGate() {
 
   const currentText = activeIdx >= 0 ? lyrics[activeIdx]?.text : null;
   const nextText = lyrics[activeIdx + 1]?.text ?? null;
-  const showKaraoke = showControl && started && lyricsOpen && lyrics.length > 0;
-  const showReopen = showControl && started && !lyricsOpen && lyrics.length > 0;
+  const showKaraoke = entered && started && lyricsOpen && lyrics.length > 0;
+  const showReopen = entered && started && !lyricsOpen && lyrics.length > 0;
 
   return (
     <>
@@ -211,149 +216,70 @@ export default function WelcomeGate() {
 
       {!entered && (
         <div
+          className={`gate${closing ? " is-closing" : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Selamat datang di Bhramara Patria"
           onAnimationEnd={(e) => {
-            if (e.animationName === "gateOut") {
-              setEntered(true);
-              setShowControl(true);
-            }
-          }}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            overflow: "hidden",
-            background:
-              "radial-gradient(120% 120% at 50% 42%, #FEFCF8 0%, #FBF3E4 55%, #F6E9D2 100%)",
-            animation: closing ? "gateOut 0.75s ease forwards" : "fadeIn 0.6s ease",
+            if (e.target !== e.currentTarget || !closing) return;
+            sessionStorage.setItem(STORAGE_KEY, "1");
+            setFinished(true);
           }}
         >
-          {/* Repeating motif-236 watermark, slowly drifting */}
-          <div
-            aria-hidden
-            className="gate-drift"
-            style={{
-              position: "absolute",
-              inset: "-260px",
-              backgroundImage: "url(/assets/motif-236.png)",
-              backgroundRepeat: "repeat",
-              backgroundSize: "300px auto",
-              opacity: 0.18,
-              animation: "gateDrift 60s linear infinite",
-            }}
-          />
+          <div className="gate-stage">
+            {/* Lockup in the coordinates of logo-bhramara-patria-colored.png */}
+            <svg className="gate-lockup" viewBox="78 220 1888 760" role="img" aria-label="PK-236 Bhramara Patria">
+              <MarkDefs id="gate" />
+              <g transform="translate(11 145) scale(.77)">
+                <linearGradient id="gate-trail-start" gradientUnits="userSpaceOnUse" x1="1650" y1="-250" x2="1200" y2="100">
+                  <stop stopColor="#fff" stopOpacity="0" />
+                  <stop offset="1" stopColor="#fff" />
+                </linearGradient>
+                <mask id="gate-trail" maskUnits="userSpaceOnUse" x="-400" y="-800" width="2800" height="2400">
+                  <path className="gate-trail-reveal" d={FLIGHT_PATH} pathLength={1} stroke="url(#gate-trail-start)" />
+                </mask>
+                <path className="gate-trail" d={FLIGHT_PATH} mask="url(#gate-trail)" />
+                {PETALS.map((p, i) => (
+                  <g key={p.color} className="gate-petal" style={{ animationDelay: `${p.opensAt}ms` }}>
+                    <PetalArt id="gate" index={i} />
+                  </g>
+                ))}
+                <g
+                  className="gate-bee"
+                  style={{
+                    offsetPath: `path("${FLIGHT_PATH}")`,
+                    ["--seat" as string]: `translate(${BEE.seat.x}px, ${BEE.seat.y}px) rotate(${BEE.seat.angle}deg)`,
+                  }}
+                >
+                  <BeeArt />
+                </g>
+              </g>
+              <image className="gate-wordmark" href="/assets/wordmark-bhramara-patria.png" x="926" y="272" width="1024" height="632" />
+            </svg>
 
-          {/* Soft cream spotlight so the pattern calms toward the center */}
-          <div
-            aria-hidden
-            style={{
-              position: "absolute",
-              inset: 0,
-              background:
-                "radial-gradient(58% 52% at 50% 48%, rgba(254,252,248,0.9) 0%, rgba(254,250,242,0.55) 40%, rgba(254,250,242,0) 70%)",
-              pointerEvents: "none",
-            }}
-          />
+            <ul className="gate-values">
+              {LPDP_VALUES.map((v, i) => (
+                <li key={v.title} style={{ animationDelay: `${PETALS[i].opensAt}ms` }}>
+                  <span aria-hidden style={{ background: PETALS[i].color }} />
+                  {v.title}
+                </li>
+              ))}
+            </ul>
 
-          {/* Center stack: logo + enter button only */}
-          <div
-            style={{
-              position: "relative",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              padding: "0 24px",
-            }}
-          >
-            {/* Soft halo behind the logo */}
-            <div
-              className="gate-halo"
-              style={{
-                position: "absolute",
-                top: "40%",
-                left: "50%",
-                width: 520,
-                height: 520,
-                maxWidth: "82vw",
-                maxHeight: "82vw",
-                borderRadius: "50%",
-                background:
-                  "radial-gradient(circle, rgba(233,169,60,0.28) 0%, rgba(233,169,60,0.09) 42%, rgba(233,169,60,0) 70%)",
-                transform: "translate(-50%,-50%)",
-                animation: "haloPulse 6s ease-in-out infinite",
-                pointerEvents: "none",
-              }}
-            />
-
-            <div className="gate-breathe" style={{ position: "relative", animation: "breathe 4.5s ease-in-out infinite" }}>
-              <Image
-                src="/assets/logo-bhramara-patria-colored.png"
-                alt="PK-236 Bhramara Patria"
-                width={2084}
-                height={1250}
-                preload
-                style={{
-                  width: "min(440px, 78vw)",
-                  height: "auto",
-                  filter: "drop-shadow(0 18px 40px rgba(94,35,41,0.18))",
-                }}
-              />
+            <div className="gate-actions">
+              <button type="button" className="btn btn-gold press" disabled={closing} onClick={() => handleEnter(true)}>
+                Masuk dengan lagu angkatan
+              </button>
+              <button type="button" className="btn btn-plain press" disabled={closing} onClick={() => handleEnter(false)}>
+                Masuk tanpa suara
+              </button>
             </div>
-
-            {/* Enter button */}
-            <button
-              type="button"
-              onClick={handleEnter}
-              style={{
-                position: "relative",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: "none",
-                cursor: "pointer",
-                marginTop: 44,
-                padding: "16px 52px",
-                borderRadius: 100,
-                fontFamily: "inherit",
-                fontSize: 16,
-                fontWeight: 800,
-                letterSpacing: ".04em",
-                color: "#5E2329",
-                background: "linear-gradient(135deg, #FDAF40 0%, #EB8C56 100%)",
-                boxShadow: "0 14px 30px rgba(233,169,60,0.42)",
-                transition: "transform .18s ease, box-shadow .18s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 18px 38px rgba(233,169,60,0.5)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 14px 30px rgba(233,169,60,0.42)";
-              }}
-            >
-              {/* expanding ring */}
-              <span
-                aria-hidden
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  borderRadius: 100,
-                  border: "2px solid #FDAF40",
-                  animation: "btnRing 2.4s ease-out infinite",
-                  pointerEvents: "none",
-                }}
-              />
-              Masuk
-            </button>
           </div>
         </div>
       )}
 
       {/* Floating control cluster: karaoke card + play/pause */}
-      {showControl && (
+      {entered && (
         <div
           style={{
             position: "fixed",
@@ -393,14 +319,13 @@ export default function WelcomeGate() {
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 8,
-                    fontSize: 10.5,
-                    fontWeight: 800,
-                    letterSpacing: ".16em",
+                    fontSize: 13,
+                    fontWeight: 700,
                     color: "#C06A2A",
                   }}
                 >
-                  {playing ? <EqIcon /> : <span aria-hidden>♪</span>}
-                  LIRIK LAGU
+                  {playing ? <EqIcon /> : <Icon icon={faMusic} size={13} />}
+                  Lirik lagu
                 </span>
                 <button
                   type="button"
@@ -411,12 +336,14 @@ export default function WelcomeGate() {
                     background: "transparent",
                     cursor: "pointer",
                     color: "#A07A5E",
-                    fontSize: 16,
+                    fontSize: 20,
                     lineHeight: 1,
-                    padding: 2,
+                    width: 44,
+                    height: 44,
+                    margin: "-12px -14px -12px 0",
                   }}
                 >
-                  &times;
+                  <Icon icon={faXmark} size={16} />
                 </button>
               </div>
 
@@ -479,8 +406,8 @@ export default function WelcomeGate() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 7,
-                height: 40,
-                padding: "0 15px",
+                height: 44,
+                padding: "0 16px",
                 borderRadius: 100,
                 border: "1px solid rgba(233,169,60,0.5)",
                 background: "rgba(255,253,248,0.94)",
@@ -488,20 +415,20 @@ export default function WelcomeGate() {
                 WebkitBackdropFilter: "blur(8px)",
                 cursor: "pointer",
                 fontFamily: "inherit",
-                fontSize: 12.5,
-                fontWeight: 800,
-                letterSpacing: ".04em",
+                fontSize: 14,
+                fontWeight: 700,
                 color: "#8E343A",
                 boxShadow: "0 10px 24px rgba(94,35,41,0.14)",
                 animation: "controlIn 0.4s ease",
               }}
             >
-              <span aria-hidden>♪</span> Lirik
+              <Icon icon={faMusic} size={13} /> Lirik
             </button>
           )}
 
           <button
             type="button"
+            className="press"
             onClick={toggleMusic}
             aria-label={playing ? "Jeda lagu angkatan" : "Putar lagu angkatan"}
             title={playing ? "Jeda lagu" : "Putar lagu"}
@@ -523,9 +450,7 @@ export default function WelcomeGate() {
             {playing ? (
               <EqIcon />
             ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#5E2329" aria-hidden>
-                <path d="M8 5v14l11-7z" />
-              </svg>
+              <Icon icon={faPlay} size={18} style={{ color: "#5E2329", marginLeft: 3 }} />
             )}
           </button>
         </div>

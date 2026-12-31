@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/Icon";
 
 const CONTACT_EMAIL = "bhramarapatria.pk236@gmail.com";
 
@@ -62,7 +64,7 @@ export default function KontakForm() {
         type="submit"
         style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 9, background: "#E2641F", color: "#fff", fontWeight: 700, fontSize: 15, padding: "15px 30px", border: "none", borderRadius: 100, cursor: "pointer", boxShadow: "0 10px 24px rgba(226,100,31,.28)", fontFamily: "inherit" }}
       >
-        Kirim Pesan <span style={{ fontSize: 17 }}>&rarr;</span>
+        Kirim pesan <Icon icon={faPaperPlane} size={14} />
       </button>
     </form>
   );

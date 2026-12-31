@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/Icon";
 
 const NAV = [
   { href: "/", label: "Beranda" },
@@ -13,62 +15,49 @@ const NAV = [
   { href: "/kontak", label: "Kontak" },
 ] as const;
 
+const isScrolled = () => window.scrollY > 12;
+function onScroll(notify: () => void) {
+  window.addEventListener("scroll", notify, { passive: true });
+  return () => window.removeEventListener("scroll", notify);
+}
+
 export default function SiteHeader({ active }: { active: string }) {
   const [open, setOpen] = useState(false);
+  const scrolled = useSyncExternalStore(onScroll, isScrolled, () => false);
+
+  const links = NAV.map((item) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      aria-current={item.href === active ? "page" : undefined}
+      onClick={() => setOpen(false)}
+    >
+      {item.label}
+    </Link>
+  ));
 
   return (
-    <div className="shell" style={{ position: "relative" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 0" }}>
-        <Link href="/" aria-label="Bhramara Patria — Beranda" style={{ display: "inline-flex", textDecoration: "none" }}>
-          <span style={{ display: "inline-flex", background: "#FFFFFF", padding: "9px 22px", borderRadius: 999, border: "1px solid rgba(233,169,60,.3)", boxShadow: "0 8px 20px rgba(0,0,0,.18)" }}>
-            <Image src="/assets/logo-bhramara.png" alt="PK-236 Bhramara Patria" width={556} height={215} style={{ height: 44, width: "auto", display: "block" }} />
-          </span>
-        </Link>
-        <nav className="site-nav" style={{ display: "flex", alignItems: "center", gap: 30 }}>
-          {NAV.map((item) =>
-            item.href === active ? (
-              <Link key={item.href} href={item.href} style={{ fontSize: 14.5, fontWeight: 700, color: "#FBEFD8", textDecoration: "none", paddingBottom: 3, borderBottom: "2px solid #E9A93C" }}>
-                {item.label}
-              </Link>
-            ) : (
-              <Link key={item.href} href={item.href} style={{ fontSize: 14.5, fontWeight: 600, color: "rgba(251,239,216,.78)", textDecoration: "none" }}>
-                {item.label}
-              </Link>
-            ),
-          )}
-        </nav>
-        <button
-          className="site-nav-toggle"
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Buka menu"
-          aria-expanded={open}
-          style={{ background: "none", border: "1px solid rgba(251,239,216,.4)", borderRadius: 10, color: "#FBEFD8", fontSize: 18, padding: "6px 12px", cursor: "pointer" }}
-        >
-          ☰
-        </button>
-      </div>
-      <nav
-        className={`mobile-nav${open ? " open" : ""}`}
-        style={{ flexDirection: "column", gap: 4, paddingBottom: 18 }}
-      >
-        {NAV.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={() => setOpen(false)}
-            style={{
-              fontSize: 15,
-              fontWeight: item.href === active ? 700 : 600,
-              color: item.href === active ? "#FBEFD8" : "rgba(251,239,216,.78)",
-              textDecoration: "none",
-              padding: "10px 4px",
-              borderBottom: "1px solid rgba(251,239,216,.1)",
-            }}
-          >
-            {item.label}
+    <>
+      <header className={`site-header${scrolled || open ? " is-raised" : ""}`}>
+        <div className="shell site-header-row">
+          <Link href="/" aria-label="Bhramara Patria — Beranda" className="site-logo press">
+            <Image src="/assets/logo-bhramara.png" alt="" width={556} height={215} style={{ height: 40, width: "auto", display: "block" }} />
           </Link>
-        ))}
-      </nav>
-    </div>
+          <nav className="site-nav" aria-label="Utama">{links}</nav>
+          <button
+            type="button"
+            className="site-nav-toggle press"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Tutup menu" : "Buka menu"}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+          >
+            <Icon icon={open ? faXmark : faBars} size={19} />
+          </button>
+        </div>
+        <nav id="mobile-nav" className={`mobile-nav shell${open ? " open" : ""}`} aria-label="Utama (seluler)">{links}</nav>
+      </header>
+      <div className="site-header-space" aria-hidden />
+    </>
   );
 }
