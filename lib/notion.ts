@@ -166,12 +166,12 @@ export async function getAwardees(): Promise<Awardee[]> {
         return {
           id: page.id,
           name: titleOf(page),
-          nickname: text(prop(page, "Nickname", "Panggilan")),
-          university: text(prop(page, "University", "Universitas", "Kampus")),
-          program,
+          nickname: text(prop(page, "Nickname", "Panggilan", "Nama Panggilan")),
+          university: text(prop(page, "University", "Universitas", "Kampus", "Universitas Tujuan Studi")),
+          program: text(prop(page, "Program Studi Tujuan")) || program,
           jenjang: jenjangRaw.includes("S3") || jenjangRaw.includes("DOKTOR") ? "S3" : "S2",
           lokasi: lokasiRaw.includes("luar") || lokasiRaw === "ln" ? "LN" : "DN",
-          kelompok: text(prop(page, "Kelompok", "Group")),
+          kelompok: text(prop(page, "Kelompok", "Group", "Nama Kelompok")),
         };
       })
       .filter((a) => a.name);
