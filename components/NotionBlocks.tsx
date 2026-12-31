@@ -18,7 +18,7 @@ function Rich({ rich }: { rich: RichText[] }) {
         if (a.italic) node = <i>{node}</i>;
         if (a.strikethrough) node = <s>{node}</s>;
         if (a.underline) node = <u>{node}</u>;
-        if (t.href) node = <a href={t.href} target="_blank" rel="noopener" style={{ color: "#8E343A", fontWeight: 600 }}>{node}</a>;
+        if (t.href) node = <a href={t.href} target="_blank" rel="noopener" style={{ color: "#8E343A", textDecoration: "underline" }}>{node}</a>;
         return <span key={i}>{node}</span>;
       })}
     </>
@@ -30,7 +30,7 @@ function blockRich(block: NotionBlock): RichText[] {
   return data?.rich_text ?? [];
 }
 
-const P_STYLE: React.CSSProperties = { fontSize: 16.5, lineHeight: 1.75, color: "#5C4A42", margin: "0 0 18px" };
+const P_STYLE: React.CSSProperties = { fontSize: 16.5, lineHeight: 1.75, color: "#5C4A42", margin: "0 0 18px", whiteSpace: "pre-line" };
 const H_STYLE: React.CSSProperties = { fontWeight: 800, color: "#2A211E", lineHeight: 1.2 };
 
 export default function NotionBlocks({ blocks }: { blocks: NotionBlock[] }) {
@@ -46,9 +46,9 @@ export default function NotionBlocks({ blocks }: { blocks: NotionBlock[] }) {
     ));
     out.push(
       listBuffer.type === "numbered_list_item" ? (
-        <ol key={listBuffer.items[0].id + "-list"} style={{ margin: "0 0 18px", paddingLeft: 26 }}>{items}</ol>
+        <ol key={listBuffer.items[0].id + "-list"} style={{ listStyle: "decimal", margin: "0 0 18px", paddingLeft: 26 }}>{items}</ol>
       ) : (
-        <ul key={listBuffer.items[0].id + "-list"} style={{ margin: "0 0 18px", paddingLeft: 26 }}>{items}</ul>
+        <ul key={listBuffer.items[0].id + "-list"} style={{ listStyle: "disc", margin: "0 0 18px", paddingLeft: 26 }}>{items}</ul>
       ),
     );
     listBuffer = null;
@@ -120,12 +120,12 @@ export default function NotionBlocks({ blocks }: { blocks: NotionBlock[] }) {
         break;
       }
       case "image": {
-        const data = block.image as { type: "external" | "file"; external?: { url: string }; file?: { url: string }; caption?: RichText[] };
-        const url = data.type === "external" ? data.external?.url : data.file?.url;
+        const data = block.image as { type: "external" | "file"; external?: { url: string }; caption?: RichText[] };
+        const url = data.type === "external" ? data.external?.url : `/api/gambar/${block.id}`;
         if (url) {
           out.push(
             <figure key={block.id} style={{ margin: "0 0 22px" }}>
-              {/* Notion file URLs are signed & expire, so keep them unoptimized */}
+              {/* Notion files come through /api/gambar because their own links expire */}
               <Image src={url} alt={data.caption?.map((c) => c.plain_text).join("") || ""} width={1200} height={700} unoptimized style={{ width: "100%", height: "auto", borderRadius: 16 }} />
               {data.caption && data.caption.length > 0 && (
                 <figcaption style={{ fontSize: 13, color: "#6B5A50", marginTop: 8, textAlign: "center" }}>

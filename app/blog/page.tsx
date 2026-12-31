@@ -8,6 +8,7 @@ import { getBlogPosts } from "@/lib/notion";
 import { initials } from "@/components/AwardeeCardBody";
 import Icon from "@/components/Icon";
 import { categoryIcon } from "@/lib/icons";
+import { faPenNib } from "@fortawesome/free-solid-svg-icons";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -32,8 +33,17 @@ export default async function BlogPage() {
       </PageHero>
 
       <div className="shell" style={{ paddingTop: 48, paddingBottom: 80 }}>
+        <div className="write-band">
+          <div>
+            <h2 className="font-display">Punya cerita untuk dibagikan?</h2>
+            <p>Awardee PK‑236 bisa menulis langsung di sini.</p>
+          </div>
+          <Link href="/tulis" className="btn btn-gold press"><Icon icon={faPenNib} /> Tulis cerita</Link>
+        </div>
+
         {/* category chips */}
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 34 }}>
+        {posts.length === 0 && <div className="empty"><p>Belum ada cerita yang terbit. Jadilah yang pertama.</p></div>}
+        <div style={{ display: posts.length ? "flex" : "none", gap: 10, flexWrap: "wrap", marginBottom: 34 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: "#FBEFD8", background: "#8E343A", padding: "9px 18px", borderRadius: 100 }}>Semua</span>
           {categories.map((c) => (
             <span key={c} style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, fontWeight: 600, color: "#6B5A50", background: "#fff", border: "1px solid rgba(74,29,34,.14)", padding: "9px 18px", borderRadius: 100 }}>

@@ -115,6 +115,7 @@ export default async function Beranda() {
       </div>
 
       {/* BLOG TEASER */}
+      {teaserPosts.length > 0 && (
       <div style={{ background: "#FFFFFF" }}>
         <div className="shell" style={{ paddingTop: 80, paddingBottom: 80 }}>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 36, flexWrap: "wrap", gap: 16 }}>
@@ -144,6 +145,7 @@ export default async function Beranda() {
           </div>
         </div>
       </div>
+      )}
 
       {/* TOOLS BAND */}
       <div style={{ background: "#5E2329", position: "relative", overflow: "hidden" }}>
