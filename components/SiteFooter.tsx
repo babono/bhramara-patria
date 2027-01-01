@@ -13,12 +13,12 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
               <div style={{ marginBottom: 18 }}>
                 <Image src="/assets/logo-bhramara-patria-white.png" alt="PK-236 Bhramara Patria" width={2084} height={1250} style={{ height: 88, width: "auto", display: "block" }} />
               </div>
-              <p style={{ fontSize: 14, lineHeight: 1.6, maxWidth: 300, margin: 0, fontStyle: "italic", color: "rgba(251,239,216,.7)" }}>
+              <p style={{ fontSize: 16, lineHeight: 1.6, maxWidth: 300, margin: 0, fontStyle: "italic", color: "rgba(251,239,216,.7)" }}>
                 &ldquo;Lentera Harapan, Menyinari Jalan Pengabdian.&rdquo;
               </p>
             </div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".16em", color: "#E9A93C", marginBottom: 14 }}>JELAJAHI</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#E9A93C", marginBottom: 14 }}>Jelajahi</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 14 }}>
                 <Link href="/tentang" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Tentang</Link>
                 <Link href="/awardee" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Awardee</Link>
@@ -27,7 +27,7 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".16em", color: "#E9A93C", marginBottom: 14 }}>ANGKATAN</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#E9A93C", marginBottom: 14 }}>Angkatan</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 14 }}>
                 <Link href="/kontak" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Kontak</Link>
                 <span style={{ color: "rgba(251,239,216,.6)" }}>Jakarta, 14&#8211;18 Juli 2024</span>
@@ -35,8 +35,8 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: ".16em", color: "#E9A93C", marginBottom: 14 }}>LPDP</div>
-              <p style={{ fontSize: 13.5, lineHeight: 1.65, margin: 0 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#E9A93C", marginBottom: 14 }}>LPDP</div>
+              <p style={{ fontSize: 15.5, lineHeight: 1.65, margin: 0 }}>
                 Gedung Danadyaksa, Jl. Cikini Raya No.91 A&#8209;D, Menteng, Jakarta Pusat 10330<br />Call Center 134
               </p>
             </div>

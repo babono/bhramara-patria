@@ -7,6 +7,9 @@ import SiteFooter from "@/components/SiteFooter";
 import NotionBlocks from "@/components/NotionBlocks";
 import { initials } from "@/components/AwardeeCardBody";
 import { getBlogPost, getPageBlocks } from "@/lib/notion";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import Icon from "@/components/Icon";
+import { categoryIcon } from "@/lib/icons";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -33,14 +36,14 @@ export default async function BlogPostPage({ params }: Props) {
     <div style={{ background: "#FBF5EA", color: "#2A211E", minHeight: "100vh" }}>
       {/* MAROON HEADER */}
       <div style={{ position: "relative", background: "radial-gradient(120% 150% at 84% 0%, #9A3E40 0%, #7E2F35 50%, #5E2329 100%)", overflow: "hidden" }}>
-        <div className="batik" />
+        <div className="bloom" aria-hidden />
         <SiteHeader active="/blog" />
         <div className="shell" style={{ position: "relative", paddingTop: 48, paddingBottom: 56, maxWidth: 900 }}>
           <Link href="/blog" style={{ display: "inline-flex", alignItems: "center", gap: 8, color: "#E9A93C", fontWeight: 700, fontSize: 14, textDecoration: "none", marginBottom: 22 }}>
-            <span style={{ fontSize: 16 }}>&larr;</span> Semua cerita
+            <Icon icon={faArrowLeft} size={13} /> Semua cerita
           </Link>
           <div style={{ marginBottom: 16 }}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: ".12em", color: "#5E2329", background: "#E9A93C", padding: "6px 13px", borderRadius: 100, textTransform: "uppercase" }}>{post.category}</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700, color: "#5E2329", background: "#E9A93C", padding: "6px 13px", borderRadius: 100 }}><Icon icon={categoryIcon(post.category)} size={12} />{post.category}</span>
           </div>
           <h1 className="font-display" style={{ fontWeight: 800, fontSize: "clamp(30px, 4vw, 44px)", lineHeight: 1.1, letterSpacing: "-.015em", color: "#FBEFD8", margin: "0 0 22px" }}>
             {post.title}
@@ -69,7 +72,7 @@ export default async function BlogPostPage({ params }: Props) {
         ) : (
           <div style={{ background: "#F4E9D7", border: "1px solid rgba(74,29,34,.10)", borderRadius: 18, padding: "26px 30px", display: "flex", alignItems: "center", gap: 20 }}>
             <Image src="/assets/ara-stand.png" alt="" width={250} height={379} style={{ height: 90, width: "auto" }} />
-            <p style={{ fontSize: 15, lineHeight: 1.65, color: "#5C4A42", margin: 0 }}>
+            <p style={{ fontSize: 16.5, lineHeight: 1.65, color: "#5C4A42", margin: 0 }}>
               Isi cerita ini belum tersedia. Tulis konten artikelnya di halaman Notion terkait, dan ia akan tampil di sini secara otomatis.
             </p>
           </div>
