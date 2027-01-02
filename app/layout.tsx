@@ -26,6 +26,9 @@ const futura = localFont({
   ],
 });
 
+/** Rebuild every page at least daily, so the year in the footer stays right. */
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: {
     default: "Bhramara Patria · Angkatan PK-236",

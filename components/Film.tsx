@@ -13,11 +13,25 @@ const JUMP_EVENT = "bp-jump";
 
 const PLAYER = "https://www.youtube-nocookie.com";
 
+/** YouTube picks the quality from the player's size, and offers no way to ask for HD.
+ *  So on larger screens the player is laid out bigger than it appears, and scaled down. */
+const HD_HEIGHT = 720;
+const SMALL_SCREEN = 600;
+
+/** The height for a 16:9 video, rounded up so its middle falls on a whole pixel.
+ *  Otherwise the scaled-down player shows a thin line there while its controls are visible. */
+function evenHeight(width: number) {
+  const density = typeof window === "undefined" ? 1 : window.devicePixelRatio;
+  return (2 * Math.ceil((width * density * 9) / 32)) / density;
+}
+
 /** A YouTube video that loads only when played. Scrolled past, it keeps playing in a corner. */
 export default function Film({ video }: { video: Video }) {
   const [playing, setPlaying] = useState(false);
   const [away, setAway] = useState(false);
+  const [width, setWidth] = useState({ place: 0, screen: 0 });
   const place = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const jumpTo = useRef(0);
   const ready = useRef(false);
@@ -66,18 +80,27 @@ export default function Film({ video }: { video: Video }) {
     window.addEventListener("message", message);
     const watcher = new IntersectionObserver(([entry]) => setAway(entry.intersectionRatio < 0.35), { threshold: [0, 0.35] });
     watcher.observe(place.current!);
+    const sizes = new ResizeObserver(() =>
+      setWidth({ place: place.current!.clientWidth, screen: screen.current!.clientWidth }));
+    sizes.observe(place.current!);
+    sizes.observe(screen.current!);
     return () => {
       window.removeEventListener(VIDEO_EVENT, video);
       window.removeEventListener(JUMP_EVENT, jumped);
       window.removeEventListener("message", message);
       watcher.disconnect();
+      sizes.disconnect();
     };
   }, []);
+
+  // The layout size stays the same in the corner, so shrinking does not lower the quality.
+  const layout = width.place < SMALL_SCREEN ? evenHeight(width.place) : HD_HEIGHT;
+  const scale = evenHeight(width.screen) / layout;
 
   return (
     <figure className="film">
       <div ref={place} className="film-place">
-        <div className="film-screen" data-away={playing && away ? "" : undefined}>
+        <div ref={screen} className="film-screen" data-away={playing && away ? "" : undefined}>
           {playing ? (
             <>
               <iframe
@@ -85,6 +108,7 @@ export default function Film({ video }: { video: Video }) {
                 src={`${PLAYER}/embed/${video.id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`}
                 onLoad={() => tell({ event: "listening", id: video.id })}
                 title={video.title}
+                style={{ width: (layout * 16) / 9, height: layout, transform: `scale(${scale})` }}
                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                 referrerPolicy="strict-origin-when-cross-origin"
               />

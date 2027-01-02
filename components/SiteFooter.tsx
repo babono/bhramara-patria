@@ -1,7 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 
-const COPYRIGHT = "© 2024 PK‑236 Bhramara Patria · Lembaga Pengelola Dana Pendidikan";
+/** The year in Jakarta. Pages are rebuilt at least daily (see app/layout.tsx), so it follows along. */
+const copyright = () =>
+  `© ${new Date().toLocaleDateString("en", { year: "numeric", timeZone: "Asia/Jakarta" })} PK‑236 Bhramara Patria · Lembaga Pengelola Dana Pendidikan`;
 
 export default function SiteFooter({ variant = "compact" }: { variant?: "full" | "compact" }) {
   if (variant === "full") {
@@ -41,7 +43,7 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
               </p>
             </div>
           </div>
-          <div style={{ paddingTop: 22, fontSize: 12.5, color: "rgba(251,239,216,.55)" }}>{COPYRIGHT}</div>
+          <div style={{ paddingTop: 22, fontSize: 12.5, color: "rgba(251,239,216,.55)" }}>{copyright()}</div>
         </div>
       </footer>
     );
@@ -61,7 +63,7 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
             <Link href="/kontak" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Kontak</Link>
           </div>
         </div>
-        <div style={{ paddingTop: 20, fontSize: 12.5, color: "rgba(251,239,216,.55)" }}>{COPYRIGHT}</div>
+        <div style={{ paddingTop: 20, fontSize: 12.5, color: "rgba(251,239,216,.55)" }}>{copyright()}</div>
       </div>
     </footer>
   );
