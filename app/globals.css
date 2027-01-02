@@ -324,9 +324,71 @@ p b {
 }
 .site-logo {
   display: inline-flex;
-  padding: 8px 20px;
+  padding: 4px 20px 4px 14px;
   border-radius: 100px;
   background: #fff;
+}
+.site-logo svg {
+  display: block;
+  width: auto;
+  height: 52px;
+  overflow: visible;
+}
+.logo-petal,
+.logo-orbit {
+  transform-origin: 700px 630px;
+}
+.logo-petal-idle {
+  fill: #ece0d2;
+  opacity: 0;
+}
+.is-playing .logo-petal-idle {
+  opacity: 1;
+}
+.is-playing .logo-petal {
+  animation:
+    logoPetalClose 0.2s ease-in forwards,
+    logoPetalOpen 0.45s var(--spring) var(--at) forwards;
+}
+.is-playing .logo-orbit {
+  animation: logoOrbit 1.3s cubic-bezier(0.37, 0, 0.63, 1) 0.2s;
+}
+.is-playing .logo-bee {
+  animation: logoBee 1.5s ease-in-out;
+}
+.is-playing .bee-wings {
+  animation: wingBeat 0.11s ease-in-out 14 alternate;
+}
+@keyframes logoPetalClose {
+  to {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+@keyframes logoPetalOpen {
+  from {
+    opacity: 0;
+    transform: rotate(-30deg) scale(0.3);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes logoOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Turns to face the way it flies, then settles back into its seat. */
+@keyframes logoBee {
+  15%,
+  82% {
+    transform: rotate(90deg);
+  }
 }
 .site-nav {
   display: flex;
@@ -1034,6 +1096,47 @@ html[data-entered] .gate {
   font-size: 4.7cqw;
 }
 
+/* ---- PK-236 cards on the home page ---- */
+.recap-teaser {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #2b0f13;
+  color: #fbefd8;
+  text-decoration: none;
+}
+.recap-teaser img {
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+/* Keeps the words readable on any photo. */
+.recap-teaser::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(43, 15, 19, 0.88), rgba(43, 15, 19, 0.35) 45%, transparent 70%);
+}
+.recap-teaser span {
+  position: absolute;
+  inset: auto 24px 22px;
+  z-index: 1;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.recap-teaser b {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.12;
+}
+@media (hover: hover) {
+  .recap-teaser:hover img {
+    transform: scale(1.04);
+  }
+}
+
 /* ---- PK-236 story ---- */
 .longread {
   width: min(720px, 100% - 48px);
@@ -1140,8 +1243,7 @@ html[data-entered] .gate {
   box-shadow: 0 18px 50px rgba(43, 15, 19, 0.4);
   animation: controlIn 0.35s ease;
 }
-.film-start,
-.film-screen iframe {
+.film-start {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1149,6 +1251,14 @@ html[data-entered] .gate {
   padding: 0;
   border: 0;
   cursor: pointer;
+}
+.film-screen iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  border: 0;
+  transform-origin: 0 0;
 }
 .film-start img {
   object-fit: cover;

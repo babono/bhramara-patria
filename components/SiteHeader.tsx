@@ -2,9 +2,9 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@/components/Icon";
+import SiteLogo from "@/components/SiteLogo";
 
 const NAV = [
   { href: "/", label: "Beranda" },
@@ -40,9 +40,7 @@ export default function SiteHeader({ active }: { active: string }) {
     <>
       <header className={`site-header${scrolled || open ? " is-raised" : ""}`}>
         <div className="shell site-header-row">
-          <Link href="/" aria-label="Bhramara Patria — Beranda" className="site-logo press">
-            <Image src="/assets/logo-bhramara.png" alt="" width={556} height={215} style={{ height: 40, width: "auto", display: "block" }} />
-          </Link>
+          <SiteLogo />
           <nav className="site-nav" aria-label="Utama">{links}</nav>
           <button
             type="button"
