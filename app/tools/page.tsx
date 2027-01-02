@@ -50,7 +50,7 @@ export default async function ToolsPage() {
   const sections = await getToolSections();
 
   return (
-    <div style={{ background: "#FBF5EA", color: "#2A211E", minHeight: "100vh" }}>
+    <div style={{ background: "#FBF5EA", color: "#2A211E" }}>
       <PageHero active="/tools" label="Tools & resources" title="Bekal untuk perjalananmu">
         Satu pintu untuk kebutuhan studi keluarga Bhramara Patria — dari jurnal akademik, panduan LPDP, template dokumen, hingga tautan penting.
       </PageHero>

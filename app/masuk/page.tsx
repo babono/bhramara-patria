@@ -22,7 +22,7 @@ export default async function SignInPage({ searchParams }: Props) {
       <PageHero active="/blog" label="Khusus awardee PK‑236" title="Masuk untuk bercerita">
         Pakai akun Google dengan email yang kamu daftarkan di data angkatan. Tidak perlu membuat kata sandi.
       </PageHero>
-      <div className="shell member-page">
+      <div className="shell" style={{ paddingTop: 48, paddingBottom: 80 }}>
         {error && (
           <p role="alert" className="notice" data-tone="warn">
             {error === "AccessDenied"

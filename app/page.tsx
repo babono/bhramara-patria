@@ -3,7 +3,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import LanternField, { AraPerch } from "@/components/LanternField";
 import ValuesFlower from "@/components/ValuesFlower";
-import AwardeeCardBody from "@/components/AwardeeCardBody";
+import Nametag from "@/components/Nametag";
 import { getAwardees, getBlogPosts } from "@/lib/notion";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@/components/Icon";
@@ -25,11 +25,11 @@ const TOOL_TEASERS = [
 
 export default async function Beranda() {
   const [awardees, posts] = await Promise.all([getAwardees(), getBlogPosts()]);
-  const teaserAwardees = awardees.slice(0, 4);
+  const teaserAwardees = [...awardees].sort((a, b) => Number(!a.photo) - Number(!b.photo)).slice(0, 4);
   const teaserPosts = posts.slice(0, 3);
 
   return (
-    <div style={{ background: "#FBF5EA", color: "#2A211E", minHeight: "100vh" }}>
+    <div style={{ background: "#FBF5EA", color: "#2A211E" }}>
       {/* HERO + NAV */}
       <LanternField>
         <SiteHeader active="/" />
@@ -106,8 +106,8 @@ export default async function Beranda() {
           </div>
           <div className="grid-4" style={{ gap: 22 }}>
             {teaserAwardees.map((a) => (
-              <Link key={a.id} href="/awardee" className="card-lift" style={{ textDecoration: "none", background: "#FFFDF8", border: "1px solid rgba(74,29,34,.10)", borderRadius: 18, overflow: "hidden", boxShadow: "0 10px 30px rgba(74,29,34,.07)", display: "block" }}>
-                <AwardeeCardBody awardee={a} />
+              <Link key={a.id} href="/awardee" className="nametag-card card-lift">
+                <Nametag awardee={a} />
               </Link>
             ))}
           </div>

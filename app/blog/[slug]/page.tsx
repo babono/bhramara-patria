@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import NotionBlocks from "@/components/NotionBlocks";
-import { initials } from "@/components/AwardeeCardBody";
+import { initials } from "@/components/Nametag";
 import { getBlogPost, getPageBlocks } from "@/lib/notion";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@/components/Icon";
@@ -33,7 +33,7 @@ export default async function BlogPostPage({ params }: Props) {
   const blocks = post.fromNotion ? await getPageBlocks(post.id) : [];
 
   return (
-    <div style={{ background: "#FBF5EA", color: "#2A211E", minHeight: "100vh" }}>
+    <div style={{ background: "#FBF5EA", color: "#2A211E" }}>
       {/* MAROON HEADER */}
       <div style={{ position: "relative", background: "radial-gradient(120% 150% at 84% 0%, #9A3E40 0%, #7E2F35 50%, #5E2329 100%)", overflow: "hidden" }}>
         <div className="bloom" aria-hidden />

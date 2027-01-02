@@ -27,6 +27,18 @@ body {
   color: var(--ink);
 }
 
+/* Every page fills the screen. On short pages the sticky offset pushes the
+   footer down to the bottom edge, so no gap shows under it. */
+#site > div {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.site-footer {
+  position: sticky;
+  top: 100vh;
+  background: var(--maroon-footer);
+}
+
 a {
   -webkit-tap-highlight-color: transparent;
 }
@@ -144,22 +156,33 @@ a {
 }
 .ara-flyer {
   position: relative;
+  height: 100%;
   will-change: transform;
 }
-.ara-flyer img {
+/* Ara is a puppet: lib/ara-rig.ts says where each piece hangs and how it swings. */
+.ara-piece {
+  position: absolute;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+.ara-piece[data-piece="body"] {
   filter: drop-shadow(0 24px 40px rgba(40, 15, 18, 0.4));
 }
-/* Halo on the flame itself (same point as FLAME in LanternField). */
-.ara-flyer::after {
+/* Halo on the flame itself (FLAME in lib/ara-rig.ts); the script keeps it there. */
+.ara-halo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(222px, 252px);
+  mix-blend-mode: screen;
+}
+.ara-halo::after {
   content: "";
   position: absolute;
-  left: 79%;
-  top: 58.5%;
   width: 250px;
   height: 250px;
   margin: -125px 0 0 -125px;
   background: radial-gradient(closest-side, rgba(255, 214, 130, 0.75), rgba(255, 176, 70, 0.3) 30%, rgba(255, 160, 60, 0.08) 65%, transparent);
-  mix-blend-mode: screen;
   animation: flicker 3.4s ease-in-out infinite;
 }
 @keyframes flicker {
@@ -937,6 +960,80 @@ html[data-entered] .gate {
   transition-duration: 0.1s;
 }
 
+/* ---- Awardee nametag ----
+   Measured from the printed tag; 1cqw is 1% of the tag's width. */
+.nametag-card {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 5.6% / 4.35%;
+  box-shadow: 0 10px 30px rgba(74, 29, 34, 0.12);
+}
+.nametag {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  aspect-ratio: 1121 / 1446;
+  border-radius: 5.6% / 4.35%;
+  overflow: hidden;
+  background: #e9ddd0;
+  color: #fff;
+}
+.nametag-photo,
+.nametag-blank {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nametag-photo {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.nametag-blank {
+  display: grid;
+  place-items: center;
+  padding-bottom: 26cqw;
+  background: radial-gradient(120% 120% at 50% 16%, #9a3e40, #6e2a30);
+  color: rgba(251, 239, 216, 0.92);
+  font-size: 24cqw;
+}
+.nametag-panel {
+  position: absolute;
+  inset: auto 0 0;
+  aspect-ratio: 1121 / 462;
+  background: bottom / 100% 100% no-repeat;
+}
+.nametag-nick {
+  position: absolute;
+  left: 4.8cqw;
+  bottom: 21cqw;
+  width: 43cqw;
+  height: 15.8cqw;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 10.4cqw;
+  line-height: 1;
+}
+.nametag-lines {
+  position: absolute;
+  left: 4.8cqw;
+  bottom: 2.2cqw;
+  display: grid;
+  white-space: nowrap;
+  font-size: 5.6cqw;
+  line-height: 5.9cqw;
+}
+.nametag-lines b {
+  font-size: 4.7cqw;
+}
+
 /* Responsive grids — the design is desktop-first; these collapse it gracefully */
 .grid-4 {
   display: grid;
@@ -969,15 +1066,20 @@ html[data-entered] .gate {
 }
 .modal-grid {
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: 300px 1fr;
+}
+.modal-tag {
+  padding: 28px 0 28px 28px;
 }
 
 @media (max-width: 600px) {
   .modal-grid {
     grid-template-columns: 1fr;
   }
-  .modal-grid > div:first-child {
-    min-height: 150px !important;
+  .modal-tag {
+    width: 240px;
+    padding: 28px 0 0;
+    margin: 0 auto;
   }
 }
 

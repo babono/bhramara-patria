@@ -13,7 +13,7 @@ export default async function AwardeePage() {
   const awardees = await getAwardees();
 
   return (
-    <div style={{ background: "#FBF5EA", color: "#2A211E", minHeight: "100vh" }}>
+    <div style={{ background: "#FBF5EA", color: "#2A211E" }}>
       <PageHero active="/awardee" label="Direktori awardee" title="Kenali 316 Bhramara">
         Pencari ilmu dari seluruh penjuru dunia. Telusuri berdasarkan nama, kampus, jenjang, hingga kelompok angkatan.
       </PageHero>

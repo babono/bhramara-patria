@@ -18,7 +18,7 @@ const CONTACT_ITEMS = [
 
 export default function KontakPage() {
   return (
-    <div style={{ background: "#FBF5EA", color: "#2A211E", minHeight: "100vh" }}>
+    <div style={{ background: "#FBF5EA", color: "#2A211E" }}>
       <PageHero active="/kontak" label="Kontak" title="Mari terhubung">
         Punya pertanyaan, ajakan kolaborasi, atau ingin menyapa keluarga Bhramara Patria? Kami senang mendengar dari Anda.
       </PageHero>

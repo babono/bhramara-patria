@@ -5,7 +5,7 @@ import PageHero from "@/components/PageHero";
 import SiteFooter from "@/components/SiteFooter";
 import BlogCard from "@/components/BlogCard";
 import { getBlogPosts } from "@/lib/notion";
-import { initials } from "@/components/AwardeeCardBody";
+import { initials } from "@/components/Nametag";
 import Icon from "@/components/Icon";
 import { categoryIcon } from "@/lib/icons";
 import { faPenNib } from "@fortawesome/free-solid-svg-icons";
@@ -27,7 +27,7 @@ export default async function BlogPage() {
   const categories = [...new Set(posts.map((p) => p.category))];
 
   return (
-    <div style={{ background: "#FBF5EA", color: "#2A211E", minHeight: "100vh" }}>
+    <div style={{ background: "#FBF5EA", color: "#2A211E" }}>
       <PageHero active="/blog" label="Blog & cerita" title="Suara para Bhramara">
         Refleksi, tips beasiswa, dan kisah pengabdian yang ditulis langsung oleh keluarga PK‑236 dari berbagai penjuru dunia.
       </PageHero>

@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 
 const NOTION_API = "https://api.notion.com/v1";
 const NOTION_VERSION = "2022-06-28";
@@ -15,6 +16,10 @@ export type Awardee = {
   jenjang: "S2" | "S3";
   lokasi: "DN" | "LN";
   kelompok: string;
+  /** Registration number as printed on the nametag, e.g. "236-12345". */
+  number: string;
+  /** Address of the photo on this site, or "" when there is none yet. */
+  photo: string;
 };
 
 export type BlogPost = {
@@ -74,6 +79,7 @@ export type NotionProperty = {
   email?: string | null;
   date?: { start: string } | null;
   relation?: { id: string }[];
+  files?: { type: string; file?: { url: string } }[];
 };
 
 export const AWARDEE_TAG = "awardees";
@@ -206,6 +212,19 @@ export function titleOf(page: NotionPage): string {
   return text(p);
 }
 
+/** Notion's own link to the photo in the Foto column. It expires after an hour. */
+export function photoOf(page: NotionPage): string | undefined {
+  return prop(page, "Foto", "Photo")?.files?.find((f) => f.type === "file")?.file?.url;
+}
+
+/** Lasting address for that photo; replacing the file changes it, so caches never show the old one. */
+function photoPath(page: NotionPage): string {
+  const url = photoOf(page);
+  if (!url) return "";
+  const version = createHash("sha256").update(new URL(url).pathname).digest("hex").slice(0, 10);
+  return `/api/foto/${page.id}/${version}`;
+}
+
 export function slugify(s: string): string {
   return s
     .toLowerCase()
@@ -238,6 +257,8 @@ export async function getAwardees(): Promise<Awardee[]> {
           jenjang: jenjangRaw.includes("S3") || jenjangRaw.includes("DOKTOR") ? "S3" : "S2",
           lokasi: lokasiRaw.includes("luar") || lokasiRaw === "ln" ? "LN" : "DN",
           kelompok: text(prop(page, "Kelompok", "Group", "Nama Kelompok")),
+          number: text(prop(page, "No. PK")),
+          photo: photoPath(page),
         };
       })
       .filter((a) => a.name);
@@ -332,7 +353,7 @@ export async function getToolSections(): Promise<ToolSection[]> {
 
 const FA = (
   n: string, k: string, u: string, p: string, j: "S2" | "S3", l: "DN" | "LN", g: string,
-): Awardee => ({ id: slugify(n), name: n, nickname: k, university: u, program: p, jenjang: j, lokasi: l, kelompok: g });
+): Awardee => ({ id: slugify(n), name: n, nickname: k, university: u, program: p, jenjang: j, lokasi: l, kelompok: g, number: "", photo: "" });
 
 export const FALLBACK_AWARDEES: Awardee[] = [
   FA("Ghulam Zaky", "Zaky", "Yale University", "Master of Business Administration", "S2", "LN", "Edelweiss Jawa"),
@@ -341,7 +362,7 @@ export const FALLBACK_AWARDEES: Awardee[] = [
   FA("Gita Citra Puspita", "Gita", "Universitas Indonesia", "Magister Teknologi Informasi", "S2", "DN", "Cendana"),
   FA("Gilang Alfian Rizki", "Gilang", "Universitas Gadjah Mada", "Magister Pembangunan Sosial & Kesejahteraan", "S2", "DN", "Cendana"),
   FA("Ghaffari Naufal", "Naufal", "Universitas Gadjah Mada", "Magister Perencanaan Wilayah & Kota", "S2", "DN", "Cendana"),
-  FA("Angela Merici Lembanga", "Angela", "University of Michigan–Ann Arbor", "MSc Environment and Sustainability", "S2", "LN", "Bhramara Cempaka"),
+  FA("Angela Merici Lembang", "Angela", "University of Michigan–Ann Arbor", "MSc Environment and Sustainability", "S2", "LN", "Bhramara Cempaka"),
   FA("Angelina Putri Tamba", "Angel", "Institut Pertanian Bogor", "Magister Ekonomi Kelautan Tropika", "S2", "DN", "Bhramara Cempaka"),
   FA("Angeline Louisabethania", "Angeline", "Universitas Gadjah Mada", "Magister Kajian Pariwisata", "S2", "DN", "Bhramara Cempaka"),
   FA("Angga Puja Asiandu", "Angga", "Universitas Gadjah Mada", "Doktor Biologi", "S3", "DN", "Bhramara Cempaka"),

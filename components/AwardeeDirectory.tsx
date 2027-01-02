@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import type { Awardee } from "@/lib/notion";
-import AwardeeCardBody, { initials } from "@/components/AwardeeCardBody";
+import Nametag, { tidyNickname } from "@/components/Nametag";
+import { groupName, nametagGroup } from "@/lib/nametag";
 import { faMagnifyingGlass, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@/components/Icon";
 
@@ -34,14 +35,14 @@ export default function AwardeeDirectory({ awardees }: { awardees: Awardee[] }) 
   const [selected, setSelected] = useState<Awardee | null>(null);
 
   const kelompokNames = useMemo(
-    () => [...new Set(awardees.map((a) => a.kelompok).filter(Boolean))].sort(),
+    () => [...new Set(awardees.map((a) => a.kelompok).filter(Boolean))].sort((a, b) => groupName(a).localeCompare(groupName(b))),
     [awardees],
   );
 
   const filtered = useMemo(() => {
     const q = filters.q.trim().toLowerCase();
     let list = awardees;
-    if (q) list = list.filter((a) => `${a.name} ${a.nickname} ${a.university} ${a.program} ${a.kelompok}`.toLowerCase().includes(q));
+    if (q) list = list.filter((a) => `${a.name} ${a.nickname} ${a.university} ${a.program} ${a.kelompok} ${nametagGroup(a.kelompok).label} ${a.number}`.toLowerCase().includes(q));
     if (filters.jenjang !== "all") list = list.filter((a) => a.jenjang === filters.jenjang);
     if (filters.loc !== "all") list = list.filter((a) => a.lokasi === filters.loc);
     if (filters.kelompok !== "all") list = list.filter((a) => a.kelompok === filters.kelompok);
@@ -79,7 +80,7 @@ export default function AwardeeDirectory({ awardees }: { awardees: Awardee[] }) 
             <FilterGroup
               label="Kelompok"
               value={filters.kelompok}
-              options={[{ value: "all", label: "Semua" }, ...kelompokNames.map((g) => ({ value: g, label: g }))]}
+              options={[{ value: "all", label: "Semua" }, ...kelompokNames.map((g) => ({ value: g, label: groupName(g) }))]}
               onChange={(kelompok) => setFilters((f) => ({ ...f, kelompok }))}
             />
           )}
@@ -102,14 +103,9 @@ export default function AwardeeDirectory({ awardees }: { awardees: Awardee[] }) 
 
         <div className="grid-4" style={{ gap: 22 }}>
           {filtered.map((a) => (
-            <div
-              key={a.id}
-              onClick={() => setSelected(a)}
-              className="card-lift"
-              style={{ background: "#FFFDF8", border: "1px solid rgba(74,29,34,.10)", borderRadius: 18, overflow: "hidden", boxShadow: "0 10px 30px rgba(74,29,34,.06)", cursor: "pointer" }}
-            >
-              <AwardeeCardBody awardee={a} showKelompok />
-            </div>
+            <button key={a.id} type="button" onClick={() => setSelected(a)} className="nametag-card card-lift">
+              <Nametag awardee={a} />
+            </button>
           ))}
         </div>
 
@@ -130,7 +126,7 @@ export default function AwardeeDirectory({ awardees }: { awardees: Awardee[] }) 
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            style={{ position: "relative", width: 640, maxWidth: "100%", background: "#FFFDF8", borderRadius: 24, overflow: "hidden", boxShadow: "0 40px 90px rgba(40,15,18,.5)", animation: "modalIn .22s ease" }}
+            style={{ position: "relative", width: 720, maxWidth: "100%", maxHeight: "100%", overflowY: "auto", background: "#FFFDF8", borderRadius: 24, boxShadow: "0 40px 90px rgba(40,15,18,.5)", animation: "modalIn .22s ease" }}
           >
             <button
               onClick={() => setSelected(null)}
@@ -140,14 +136,13 @@ export default function AwardeeDirectory({ awardees }: { awardees: Awardee[] }) 
               <Icon icon={faXmark} size={18} />
             </button>
             <div className="modal-grid">
-              <div style={{ position: "relative", background: "radial-gradient(130% 120% at 50% 14%, #9A3E40, #5E2329)", minHeight: 300, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div className="bloom bloom-card" aria-hidden />
-                <span className="font-display" style={{ fontWeight: 800, fontSize: 86, color: "rgba(251,239,216,.94)" }}>{initials(selected.name)}</span>
+              <div className="modal-tag">
+                <Nametag awardee={selected} />
               </div>
               <div style={{ padding: "34px 34px 36px" }}>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#A85820", marginBottom: 10 }}>Awardee PK&#8209;236</div>
                 <h2 className="font-display" style={{ fontWeight: 800, fontSize: 28, lineHeight: 1.12, color: "#2A211E", margin: "0 0 4px" }}>{selected.name}</h2>
-                <div style={{ fontSize: 15, fontWeight: 600, color: "#A85820", marginBottom: 20 }}>{selected.nickname && <>&ldquo;{selected.nickname}&rdquo;</>}</div>
+                <div style={{ fontSize: 15, fontWeight: 600, color: "#A85820", marginBottom: 20 }}>{selected.nickname && <>&ldquo;{tidyNickname(selected.nickname)}&rdquo;</>}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: "#9b8a80", marginBottom: 4 }}>Universitas</div>
@@ -166,7 +161,7 @@ export default function AwardeeDirectory({ awardees }: { awardees: Awardee[] }) 
                     </span>
                     {selected.kelompok && (
                       <span style={{ fontSize: 12.5, fontWeight: 700, color: "#FBEFD8", background: "#8E343A", padding: "7px 14px", borderRadius: 100 }}>
-                        Kelompok {selected.kelompok}
+                        Kelompok {groupName(selected.kelompok)}
                       </span>
                     )}
                   </div>

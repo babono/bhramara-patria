@@ -6,7 +6,7 @@ const COPYRIGHT = "© 2024 PK‑236 Bhramara Patria · Lembaga Pengelola Dana Pe
 export default function SiteFooter({ variant = "compact" }: { variant?: "full" | "compact" }) {
   if (variant === "full") {
     return (
-      <div style={{ background: "#4A1D22" }}>
+      <footer className="site-footer">
         <div className="shell" style={{ padding: "56px 56px 34px", color: "rgba(251,239,216,.75)" }}>
           <div className="footer-grid" style={{ gap: 40, paddingBottom: 34, borderBottom: "1px solid rgba(251,239,216,.14)" }}>
             <div>
@@ -43,12 +43,12 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
           </div>
           <div style={{ paddingTop: 22, fontSize: 12.5, color: "rgba(251,239,216,.55)" }}>{COPYRIGHT}</div>
         </div>
-      </div>
+      </footer>
     );
   }
 
   return (
-    <div style={{ background: "#4A1D22" }}>
+    <footer className="site-footer">
       <div className="shell" style={{ padding: "48px 56px 32px", color: "rgba(251,239,216,.72)" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 18, paddingBottom: 26, borderBottom: "1px solid rgba(251,239,216,.14)" }}>
           <Image src="/assets/logo-bhramara-patria-white.png" alt="PK-236 Bhramara Patria" width={2084} height={1250} style={{ height: 72, width: "auto", display: "block" }} />
@@ -63,6 +63,6 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
         </div>
         <div style={{ paddingTop: 20, fontSize: 12.5, color: "rgba(251,239,216,.55)" }}>{COPYRIGHT}</div>
       </div>
-    </div>
+    </footer>
   );
 }

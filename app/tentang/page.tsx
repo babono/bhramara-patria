@@ -20,7 +20,7 @@ const JENJANG_BARS = [
 
 export default function TentangPage() {
   return (
-    <div style={{ background: "#FBF5EA", color: "#2A211E", minHeight: "100vh" }}>
+    <div style={{ background: "#FBF5EA", color: "#2A211E" }}>
       <PageHero active="/tentang" label="Tentang angkatan PK‑236" title="Bhramara Patria">
         Sebuah angkatan yang lahir dari pertemuan 316 jiwa di Jakarta, 14–18 Juli 2024 — mosaik mimpi dan perjuangan anak bangsa yang siap berkontribusi untuk negeri.
       </PageHero>
