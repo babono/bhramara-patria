@@ -2,7 +2,7 @@
 
 Situs angkatan PK-236 LPDP "Bhramara Patria" — Next.js (App Router) dengan Notion sebagai CMS.
 
-Halaman: **Beranda** (`/`), **Tentang** (`/tentang`), **Awardee** (`/awardee`, direktori dengan pencarian & filter), **Blog** (`/blog` + `/blog/[slug]`), **Tools** (`/tools`), **Kontak** (`/kontak`).
+Halaman: **Beranda** (`/`), **Tentang** (`/tentang`), **Awardee** (`/awardee`, direktori dengan pencarian & filter), **Blog** (`/blog` + `/blog/[slug]`), **PK-236** (`/pk-236`, kilas balik; isinya di `lib/recap.ts`), **Kontak** (`/kontak`).
 
 ## Menjalankan
 
@@ -56,15 +56,15 @@ Buat database (full-page) dengan properti berikut. Nama properti fleksibel terha
 | `Ditinjau Oleh`    | Rich text | Diisi otomatis                                                    |
 | `Awardee`          | Relation  | Ke database Awardees; menandai pemilik cerita                     |
 
-**Tools** (`NOTION_TOOLS_DB_ID`)
+**Contact** (`NOTION_CONTACT_DB_ID`) — pesan dari halaman Kontak masuk ke sini.
 
-| Properti   | Tipe      | Keterangan                                                                              |
-| ---------- | --------- | ---------------------------------------------------------------------------------------- |
-| `Name`     | Title     | Judul tautan                                                                              |
-| `Section`  | Select    | `Panduan LPDP` / `Template Dokumen` / `Tautan Penting` / `Komunitas Angkatan`             |
-| `URL`      | URL       | Tautan tujuan (path internal seperti `/awardee` juga bisa)                                |
-| `LinkType` | Select    | `download` (↓) / `internal` (→) / `external` (↗)                                          |
-| `Order`    | Number    | Urutan tampil dalam seksi                                                                 |
+| Properti  | Tipe         | Keterangan             |
+| --------- | ------------ | ---------------------- |
+| `Name`    | Title        | Nama pengirim          |
+| `Email`   | Email        | Alamat untuk membalas  |
+| `Subjek`  | Rich text    | Boleh kosong           |
+| `Pesan`   | Rich text    | Isi pesan              |
+| `Dikirim` | Created time | Terisi otomatis        |
 
 ### 3. Hubungkan database ke integration
 
@@ -80,7 +80,7 @@ cp .env.example .env.local
 NOTION_TOKEN=secret_xxx
 NOTION_AWARDEES_DB_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 NOTION_BLOG_DB_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-NOTION_TOOLS_DB_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+NOTION_CONTACT_DB_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 Database ID = 32 karakter hex pada URL database (`notion.so/workspace/<ID>?v=...`). Saat deploy (mis. Vercel), set variabel yang sama di dashboard environment variables.

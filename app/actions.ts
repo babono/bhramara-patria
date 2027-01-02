@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { signIn, signOut } from "@/lib/auth";
+import { ContactError, saveMessage, type ContactInput } from "@/lib/contact";
 import { BLOG_TAG } from "@/lib/notion";
 import { getMember, safeReturn } from "@/lib/session";
 import { publishStory, requestRevision, submitStory, type StoryInput } from "@/lib/stories";
@@ -36,6 +37,18 @@ export async function publishAction(id: string) {
 
 export async function requestRevisionAction(id: string, note: string) {
   return asMember((member) => requestRevision(member, id, note));
+}
+
+/** Open to everyone: the contact form needs no login. */
+export async function sendMessageAction(input: ContactInput): Promise<ActionResult> {
+  try {
+    await saveMessage(input);
+    return { ok: true };
+  } catch (err) {
+    if (err instanceof ContactError) return { ok: false, error: err.message };
+    console.error("[kontak]", err);
+    return { ok: false, error: "Pesan belum terkirim. Coba lagi sebentar, atau tulis ke bhramarapatria.pk236@gmail.com." };
+  }
 }
 
 export async function signInAction(form: FormData) {
