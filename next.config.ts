@@ -2,8 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // Video stills on the PK-236 page.
-    remotePatterns: [new URL("https://i.ytimg.com/vi/**")],
+    // Serve images as they are: they are already small, and Vercel's free plan stops
+    // resizing (error 402) once its monthly limit is used up.
+    unoptimized: true,
   },
   redirects: async () => [{ source: "/tools", destination: "/pk-236", permanent: true }],
 };

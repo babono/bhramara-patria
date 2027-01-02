@@ -61,7 +61,7 @@ export default async function BlogPage() {
           >
             <div style={{ position: "relative", minHeight: 340, background: "linear-gradient(150deg,#9A3E40,#5E2329)", overflow: "hidden" }}>
               <div className="bloom bloom-card" aria-hidden />
-              <Image src="/assets/glow.png" alt="" width={1447} height={1447} style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 360, height: "auto", mixBlendMode: "screen", opacity: 0.7 }} />
+              <Image src="/assets/glow.webp" alt="" width={1000} height={1000} style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 360, height: "auto", mixBlendMode: "screen", opacity: 0.7 }} />
               <Image src="/assets/ara-lantern.png" alt="" width={433} height={663} style={{ position: "absolute", bottom: -6, right: 24, height: 230, width: "auto", filter: "drop-shadow(0 14px 24px rgba(40,15,18,.34))" }} />
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6, position: "absolute", top: 24, left: 24, fontSize: 13, fontWeight: 700, color: "#5E2329", background: "#E9A93C", padding: "6px 13px", borderRadius: 100 }}>
                 <Icon icon={categoryIcon(featured.category)} size={12} />Cerita utama · {featured.category}

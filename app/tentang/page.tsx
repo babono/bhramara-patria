@@ -64,7 +64,7 @@ export default function TentangPage() {
       <div style={{ background: "#F4E9D7", marginTop: 60 }}>
         <div className="shell split-grid" style={{ paddingTop: 78, paddingBottom: 78, gridTemplateColumns: ".8fr 1.2fr", gap: 50 }}>
           <div style={{ position: "relative", textAlign: "center" }}>
-            <Image src="/assets/glow.png" alt="" width={1447} height={1447} style={{ position: "absolute", top: "48%", left: "50%", transform: "translate(-50%,-50%)", width: 440, height: "auto", mixBlendMode: "multiply", opacity: 0.5 }} />
+            <Image src="/assets/glow.webp" alt="" width={1000} height={1000} style={{ position: "absolute", top: "48%", left: "50%", transform: "translate(-50%,-50%)", width: 440, height: "auto", mixBlendMode: "multiply", opacity: 0.5 }} />
             <Image src="/assets/ara-stand.png" alt="Maskot Ara" width={250} height={379} style={{ position: "relative", height: 340, width: "auto", filter: "drop-shadow(0 16px 26px rgba(40,15,18,.22))" }} />
           </div>
           <div>
@@ -90,7 +90,7 @@ export default function TentangPage() {
       {/* SEMBOYAN BAND */}
       <div style={{ position: "relative", background: "radial-gradient(120% 140% at 50% 0%, #9A3E40, #5E2329 70%)", overflow: "hidden" }}>
         <div className="bloom bloom-center" aria-hidden />
-        <Image src="/assets/glow.png" alt="" width={1447} height={1447} style={{ position: "absolute", top: 0, left: "50%", transform: "translate(-50%,-40%)", width: 680, height: "auto", mixBlendMode: "screen", opacity: 0.7 }} />
+        <Image src="/assets/glow.webp" alt="" width={1000} height={1000} style={{ position: "absolute", top: 0, left: "50%", transform: "translate(-50%,-40%)", width: 680, height: "auto", mixBlendMode: "screen", opacity: 0.7 }} />
         <div style={{ position: "relative", maxWidth: 1000, margin: "0 auto", padding: "84px 56px", textAlign: "center" }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: "#E9A93C", marginBottom: 22 }}>Semboyan angkatan</div>
           <h2 className="font-display" style={{ fontWeight: 800, fontSize: "clamp(32px, 4.5vw, 48px)", lineHeight: 1.12, letterSpacing: "-.01em", color: "#FBEFD8", margin: "0 0 24px" }}>
