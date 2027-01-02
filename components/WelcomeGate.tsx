@@ -6,6 +6,7 @@ import { LPDP_VALUES } from "@/lib/values";
 import { BeeArt, MarkDefs, PetalArt } from "@/components/BhramaraMark";
 import { faMusic, faPlay, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@/components/Icon";
+import { VIDEO_EVENT } from "@/components/Film";
 
 const AUDIO_SRC = "/assets/lagu-angkatan-bhramara-patria.mp3";
 const LRC_SRC = "/assets/lagu-angkatan-bhramara-patria.lrc";
@@ -151,6 +152,17 @@ export default function WelcomeGate() {
       if (fadeRef.current) window.clearInterval(fadeRef.current);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
+  }, []);
+
+  // A video on the page takes over from the song.
+  useEffect(() => {
+    const pause = () => {
+      audioRef.current?.pause();
+      setPlaying(false);
+      setLyricsOpen(false);
+    };
+    window.addEventListener(VIDEO_EVENT, pause);
+    return () => window.removeEventListener(VIDEO_EVENT, pause);
   }, []);
 
   function fadeInVolume() {

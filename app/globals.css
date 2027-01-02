@@ -1034,6 +1034,199 @@ html[data-entered] .gate {
   font-size: 4.7cqw;
 }
 
+/* ---- PK-236 story ---- */
+.longread {
+  width: min(720px, 100% - 48px);
+  margin: 0 auto;
+  padding: 64px 0 96px;
+  font-size: 20px;
+  line-height: 1.7;
+  color: #4a3a33;
+}
+.longread p {
+  margin: 0 0 24px;
+}
+.longread h2 {
+  margin: 72px 0 18px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #2a211e;
+  text-wrap: balance;
+  scroll-margin-top: 100px;
+}
+.longread .longread-lead {
+  font-size: 25px;
+  line-height: 1.5;
+  color: #2a211e;
+}
+.longread a {
+  color: #8e343a;
+}
+.longread figure {
+  margin: 36px 0 40px;
+}
+.longread figure > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.longread figcaption {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #6b5a50;
+}
+.longread blockquote {
+  margin: 56px 0 0;
+  font-size: clamp(28px, 4.4vw, 40px);
+  line-height: 1.2;
+  color: #8e343a;
+  text-wrap: balance;
+}
+.longread cite {
+  display: block;
+  margin-top: 16px;
+  font-family: var(--font-body, inherit);
+  font-size: 16px;
+  font-style: normal;
+  color: #6b5a50;
+}
+.longread-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 32px;
+}
+.longread-end a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+/* The main film stands wider than the text. */
+.longread > .film:first-child {
+  width: min(1000px, 100vw - 48px);
+  margin: 0 calc(50% - min(500px, 50vw - 24px)) 48px;
+}
+.film-place {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  background: rgba(74, 29, 34, 0.1);
+}
+.film-screen {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #2b0f13;
+  box-shadow: 0 18px 44px rgba(74, 29, 34, 0.18);
+}
+.film-screen[data-away] {
+  position: fixed;
+  inset: auto auto 20px 20px;
+  z-index: 30;
+  /* As wide as the margin beside the text allows. */
+  width: clamp(320px, 50vw - 400px, 460px);
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(43, 15, 19, 0.4);
+  animation: controlIn 0.35s ease;
+}
+.film-start,
+.film-screen iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.film-start img {
+  object-fit: cover;
+}
+.film-play {
+  position: absolute;
+  inset: 0;
+  width: 72px;
+  height: 72px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  padding-left: 4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fdaf40, #eb8c56);
+  color: #5e2329;
+  box-shadow: 0 10px 30px rgba(43, 15, 19, 0.4);
+  transition: transform 0.35s var(--spring);
+}
+.film-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(43, 15, 19, 0.82);
+  color: #fbefd8;
+  cursor: pointer;
+}
+.film-at {
+  text-decoration: underline;
+  text-decoration-color: rgba(142, 52, 58, 0.35);
+  text-underline-offset: 4px;
+}
+.film-at span {
+  display: inline;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: #f4dfbd;
+  font-size: 0.75em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #7a2a30;
+}
+@media (hover: hover) {
+  .film-start:hover .film-play {
+    transform: scale(1.08);
+  }
+  .film-at:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (max-width: 720px) {
+  .longread {
+    padding: 32px 0 72px;
+    font-size: 19px;
+  }
+  .longread .longread-lead {
+    font-size: 22px;
+  }
+  .longread h2 {
+    margin-top: 56px;
+  }
+  .film-play {
+    width: 60px;
+    height: 60px;
+  }
+  .film-screen[data-away] {
+    inset: 84px 12px auto;
+    width: auto;
+  }
+}
+
 /* Responsive grids — the design is desktop-first; these collapse it gracefully */
 .grid-4 {
   display: grid;

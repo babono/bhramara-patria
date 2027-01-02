@@ -21,9 +21,9 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
               <div style={{ fontSize: 15, fontWeight: 700, color: "#E9A93C", marginBottom: 14 }}>Jelajahi</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 14 }}>
                 <Link href="/tentang" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Tentang</Link>
+                <Link href="/pk-236" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>PK-236</Link>
                 <Link href="/awardee" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Awardee</Link>
                 <Link href="/blog" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Blog</Link>
-                <Link href="/tools" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Tools</Link>
               </div>
             </div>
             <div>
@@ -55,9 +55,9 @@ export default function SiteFooter({ variant = "compact" }: { variant?: "full" |
           <div style={{ display: "flex", gap: 26, fontSize: 14, flexWrap: "wrap" }}>
             <Link href="/" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Beranda</Link>
             <Link href="/tentang" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Tentang</Link>
+            <Link href="/pk-236" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>PK-236</Link>
             <Link href="/awardee" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Awardee</Link>
             <Link href="/blog" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Blog</Link>
-            <Link href="/tools" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Tools</Link>
             <Link href="/kontak" style={{ color: "rgba(251,239,216,.78)", textDecoration: "none" }}>Kontak</Link>
           </div>
         </div>

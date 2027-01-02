@@ -9,9 +9,9 @@ import Icon from "@/components/Icon";
 const NAV = [
   { href: "/", label: "Beranda" },
   { href: "/tentang", label: "Tentang" },
+  { href: "/pk-236", label: "PK-236" },
   { href: "/awardee", label: "Awardee" },
   { href: "/blog", label: "Blog" },
-  { href: "/tools", label: "Tools" },
   { href: "/kontak", label: "Kontak" },
 ] as const;
 

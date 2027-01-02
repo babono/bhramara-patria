@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -7,7 +8,8 @@ import Nametag from "@/components/Nametag";
 import { getAwardees, getBlogPosts } from "@/lib/notion";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@/components/Icon";
-import { categoryIcon, sectionIcon } from "@/lib/icons";
+import { categoryIcon } from "@/lib/icons";
+import { LPDP_FILM, stillOf, SUKORENO_FILM } from "@/lib/recap";
 
 const STATS = [
   { value: "316", label: "Awardee Angkatan" },
@@ -16,11 +18,9 @@ const STATS = [
   { value: "5", label: "Nilai LPDP" },
 ];
 
-const TOOL_TEASERS = [
-  { title: "Akses Jurnal Akademik", desc: "Cari & unduh paper dari basis data jurnal internasional." },
-  { title: "Panduan LPDP", desc: "Kewajiban awardee, pencairan dana, hingga pelaporan studi." },
-  { title: "Template Dokumen", desc: "LoA, surat pernyataan, CV, dan berkas penting lainnya." },
-  { title: "Tautan Penting", desc: "Visa, akomodasi, komunitas, dan info pra-keberangkatan." },
+const RECAP_TEASERS = [
+  { href: "/pk-236", image: LPDP_FILM.poster!, when: "14–18 Juli 2024", title: "Lima hari di Jakarta" },
+  { href: "/pk-236#sukoreno", image: stillOf(SUKORENO_FILM.id), when: "3 Agustus 2024", title: "Tri Dharma Bhakti di Sukoreno" },
 ];
 
 export default async function Beranda() {
@@ -147,25 +147,27 @@ export default async function Beranda() {
       </div>
       )}
 
-      {/* TOOLS BAND */}
+      {/* RECAP BAND */}
       <div style={{ background: "#5E2329", position: "relative", overflow: "hidden" }}>
         <div className="bloom" aria-hidden />
         <div className="shell" style={{ position: "relative", paddingTop: 78, paddingBottom: 78 }}>
           <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 34, flexWrap: "wrap", gap: 16 }}>
             <div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: "#E9A93C", marginBottom: 14 }}>Tools &amp; resources</div>
-              <h2 className="font-display" style={{ fontWeight: 800, fontSize: "clamp(30px, 4vw, 42px)", lineHeight: 1.08, letterSpacing: "-.01em", color: "#FBEFD8", margin: 0 }}>Bekal untuk perjalananmu</h2>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#E9A93C", marginBottom: 14 }}>Kilas balik PK-236</div>
+              <h2 className="font-display" style={{ fontWeight: 800, fontSize: "clamp(30px, 4vw, 42px)", lineHeight: 1.08, letterSpacing: "-.01em", color: "#FBEFD8", margin: 0 }}>Ingat lima hari itu?</h2>
             </div>
-            <Link href="/tools" className="more" style={{ color: "#F2C879" }}>
-              Buka semua tools <Icon icon={faArrowRight} size={14} />
+            <Link href="/pk-236" className="more" style={{ color: "#F2C879" }}>
+              Baca ceritanya <Icon icon={faArrowRight} size={14} />
             </Link>
           </div>
-          <div className="grid-4" style={{ gap: 18 }}>
-            {TOOL_TEASERS.map((t) => (
-              <Link key={t.title} href="/tools" className="press" style={{ textDecoration: "none", background: "rgba(251,239,216,.06)", border: "1px solid rgba(251,239,216,.14)", borderRadius: 16, padding: 24, display: "block" }}>
-                <Icon icon={sectionIcon(t.title)} size={24} style={{ color: "#F2C879", marginBottom: 16, marginLeft: -3 }} />
-                <div className="font-display" style={{ fontWeight: 700, fontSize: 18, color: "#FBEFD8", marginBottom: 8 }}>{t.title}</div>
-                <p style={{ fontSize: 15, lineHeight: 1.55, color: "rgba(251,239,216,.7)", margin: 0 }}>{t.desc}</p>
+          <div className="grid-2" style={{ gap: 22 }}>
+            {RECAP_TEASERS.map((t) => (
+              <Link key={t.href} href={t.href} className="recap-teaser press">
+                <Image src={t.image} alt="" fill sizes="(max-width: 720px) 100vw, 600px" />
+                <span>
+                  {t.when}
+                  <b className="font-display">{t.title}</b>
+                </span>
               </Link>
             ))}
           </div>

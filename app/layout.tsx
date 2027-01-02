@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: "%s · Bhramara Patria PK-236",
   },
   description:
-    "Lentera Harapan, Menyinari Jalan Pengabdian. Situs angkatan PK-236 LPDP Bhramara Patria — direktori awardee, blog, dan tools untuk keluarga angkatan.",
+    "Lentera Harapan, Menyinari Jalan Pengabdian. Situs angkatan PK-236 LPDP Bhramara Patria — direktori awardee, blog, dan kilas balik untuk keluarga angkatan.",
 };
 
 export default function RootLayout({

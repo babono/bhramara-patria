@@ -36,19 +36,6 @@ export type BlogPost = {
   fromNotion: boolean;
 };
 
-export type ToolLink = {
-  id: string;
-  title: string;
-  url: string;
-  linkType: "download" | "internal" | "external";
-};
-
-export type ToolSection = {
-  title: string;
-  description: string;
-  links: ToolLink[];
-};
-
 // ---------- Notion REST helpers ----------
 
 function notionHeaders() {
@@ -311,42 +298,6 @@ export async function getBlogPost(slug: string): Promise<BlogPost | undefined> {
   return posts.find((p) => p.slug === slug);
 }
 
-// ---------- Tools ----------
-
-export async function getToolSections(): Promise<ToolSection[]> {
-  const dbId = process.env.NOTION_TOOLS_DB_ID;
-  if (!process.env.NOTION_TOKEN || !dbId) return FALLBACK_TOOLS;
-  try {
-    const pages = await queryDatabaseAll(dbId, { tag: "tools" });
-    const rows = pages
-      .map((page) => ({
-        id: page.id,
-        title: titleOf(page),
-        section: text(prop(page, "Section", "Seksi", "Kategori")),
-        url: text(prop(page, "URL", "Link", "Tautan")) || "#",
-        linkType: (text(prop(page, "LinkType", "Link Type", "Tipe")).toLowerCase() || "external") as ToolLink["linkType"],
-        order: prop(page, "Order", "Urutan")?.number ?? 0,
-      }))
-      .filter((r) => r.title && r.section)
-      .sort((a, b) => a.order - b.order);
-    if (rows.length === 0) return FALLBACK_TOOLS;
-    // Preserve the design's section order & descriptions when names match.
-    const sections = new Map<string, ToolSection>();
-    for (const fallback of FALLBACK_TOOLS) {
-      sections.set(fallback.title.toLowerCase(), { ...fallback, links: [] });
-    }
-    for (const row of rows) {
-      const key = row.section.toLowerCase();
-      if (!sections.has(key)) sections.set(key, { title: row.section, description: "", links: [] });
-      sections.get(key)!.links.push({ id: row.id, title: row.title, url: row.url, linkType: row.linkType });
-    }
-    return [...sections.values()].filter((s) => s.links.length > 0);
-  } catch (err) {
-    console.warn("[notion] getToolSections, using fallback data:", err);
-    return FALLBACK_TOOLS;
-  }
-}
-
 // ---------- Fallback data (sample content from the original design) ----------
 // Used automatically while the Notion env vars are not configured yet,
 // so the site always renders.
@@ -399,51 +350,4 @@ export const FALLBACK_POSTS: BlogPost[] = [
   FP("Bertahan, bertumbuh: catatan adaptasi di London", "Musim dingin pertama, perbedaan budaya, dan menemukan rumah kedua di antara sesama perantau.", "Refleksi", "Dennaya Nadhifa", "Imperial College", "2024-07-30", 5),
   FP("Dari Kelompok Cendana untuk Indonesia", "Bagaimana ikatan kecil dalam kelompok tumbuh menjadi jaringan pengabdian lintas bidang.", "Komunitas", "Gilang Alfian Rizki", "Univ. Gadjah Mada", "2024-07-26", 4),
   FP("Menjaga akar budaya di perantauan", "Membawa Indonesia ke panggung dunia lewat hal-hal kecil yang menyatukan komunitas.", "Budaya", "Larasati Gumilang", "New York University", "2024-07-22", 6),
-];
-
-const FL = (title: string, linkType: ToolLink["linkType"], url = "#"): ToolLink => ({
-  id: slugify(title), title, url, linkType,
-});
-
-export const FALLBACK_TOOLS: ToolSection[] = [
-  {
-    title: "Panduan LPDP",
-    description: "Semua yang perlu kamu tahu sebagai awardee, dari berangkat hingga pelaporan.",
-    links: [
-      FL("Buku Panduan Persiapan Keberangkatan", "download"),
-      FL("Hak & Kewajiban Awardee", "internal"),
-      FL("Panduan Pencairan Dana Studi", "internal"),
-      FL("Format Laporan Perkembangan Studi", "internal"),
-    ],
-  },
-  {
-    title: "Template Dokumen",
-    description: "Berkas siap pakai untuk mempercepat urusan administrasi studimu.",
-    links: [
-      FL("Template Letter of Acceptance (LoA)", "download"),
-      FL("Surat Pernyataan & Komitmen", "download"),
-      FL("Template CV Akademik", "download"),
-      FL("Rencana Studi & Esai", "download"),
-    ],
-  },
-  {
-    title: "Tautan Penting",
-    description: "Pranala pra-keberangkatan yang sering dicari, dikurasi untuk angkatan.",
-    links: [
-      FL("Visa & Imigrasi per Negara", "external"),
-      FL("Akomodasi & Tempat Tinggal", "external"),
-      FL("Keuangan & Living Allowance", "external"),
-      FL("Asuransi Kesehatan Studi", "external"),
-    ],
-  },
-  {
-    title: "Komunitas Angkatan",
-    description: "Tetap terhubung dengan keluarga Bhramara Patria di mana pun berada.",
-    links: [
-      FL("Direktori Awardee PK-236", "internal", "/awardee"),
-      FL("Grup WhatsApp Angkatan", "external"),
-      FL("Kalender Kegiatan & Reuni", "external"),
-      FL("Kanal Media Sosial Resmi", "external"),
-    ],
-  },
 ];
