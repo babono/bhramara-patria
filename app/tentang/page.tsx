@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import AraStanding from "@/components/AraStanding";
 import PageHero from "@/components/PageHero";
 import SiteFooter from "@/components/SiteFooter";
 import { PetalIcon } from "@/components/BhramaraMark";
@@ -65,7 +66,7 @@ export default function TentangPage() {
         <div className="shell split-grid" style={{ paddingTop: 78, paddingBottom: 78, gridTemplateColumns: ".8fr 1.2fr", gap: 50 }}>
           <div style={{ position: "relative", textAlign: "center" }}>
             <Image src="/assets/glow.webp" alt="" width={1000} height={1000} style={{ position: "absolute", top: "48%", left: "50%", transform: "translate(-50%,-50%)", width: 440, height: "auto", mixBlendMode: "multiply", opacity: 0.5 }} />
-            <Image src="/assets/ara-stand.png" alt="Maskot Ara" width={250} height={379} style={{ position: "relative", height: 340, width: "auto", filter: "drop-shadow(0 16px 26px rgba(40,15,18,.22))" }} />
+            <AraStanding />
           </div>
           <div>
             <div style={{ fontSize: 15, fontWeight: 700, color: "#A85820", marginBottom: 16 }}>Filosofi maskot</div>

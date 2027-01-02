@@ -209,6 +209,17 @@ a {
   }
 }
 
+/* Ara on the Tentang page, moved by lib/ara-stand.ts. */
+.ara-standing {
+  position: relative;
+  display: block;
+  margin-inline: auto;
+  height: 340px;
+  width: auto;
+  overflow: visible;
+  filter: drop-shadow(0 16px 26px rgba(40, 15, 18, 0.22));
+}
+
 /* ---- Controls ---- */
 :where(a, button, input, textarea, [tabindex]):focus-visible {
   outline: 3px solid var(--gold);
